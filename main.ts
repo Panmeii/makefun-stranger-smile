@@ -2,7 +2,7 @@
 // Writes the entry to $MAKEFUN_OUTPUT_DIR/entry.txt (fallback /output/entry.txt).
 // Runs on Node 22 (TypeScript stripped natively).
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const SENTENCE =
@@ -59,4 +59,12 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output/entry.txt";
 const outPath = outDir.endsWith("entry.txt") ? outDir : join(outDir, "entry.txt");
 mkdirSync(join(outPath, ".."), { recursive: true });
 writeFileSync(outPath, SENTENCE, "utf8");
+
+// Revision: verify what was written — read the file back and compare it
+// byte-for-byte with the verified sentence, so a partial or altered write
+// can never pass silently.
+const written = readFileSync(outPath, "utf8");
+if (written !== SENTENCE) {
+  fail("written output differs from the verified sentence");
+}
 console.log(`wrote ${chars.length}-character sentence to ${outPath}`);
